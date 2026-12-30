@@ -572,19 +572,7 @@ th {
 
         <h3>Add New Expense</h3>
 
-        <div class="form-group" style="margin-top:15px">
-            <label for="userToken">User JWT Access Token</label>
-            <input
-                id="userToken"
-                type="password"
-                placeholder="Paste your normal user's JWT token"
-            >
-            <p class="muted" style="margin-top:6px">
-                Use your normal user token for personal expenses.
-            </p>
-        </div>
-
-        <form id="expenseForm">
+        <form id="expenseForm" style="margin-top:15px">
 
             <div class="form-grid">
 
@@ -861,6 +849,7 @@ const DEFAULT_API_URL = "http://127.0.0.1:8000";
 
 // Session state of the logged-in account
 let currentUser = null;
+let sessionToken = "";
 let adminToken = "";
 
 function getApiUrl() {
@@ -877,20 +866,17 @@ function getApiUrl() {
 }
 
 
-// User token for personal expenses
+// User token for personal expenses (set automatically on login)
 function getUserHeaders(json = false) {
 
-    const token =
-        document.getElementById("userToken").value.trim();
-
-    if (!token) {
+    if (!sessionToken) {
         throw new Error(
-            "Please enter your normal user's JWT access token."
+            "Please log in to access your expenses."
         );
     }
 
     const headers = {
-        "Authorization": "Bearer " + token
+        "Authorization": "Bearer " + sessionToken
     };
 
     if (json) {
@@ -1152,10 +1138,9 @@ function renderProfile(user) {
 function saveSession(token, user) {
 
     currentUser = user || null;
+    sessionToken = token;
     adminToken =
         user && user.role === "admin" ? token : "";
-
-    document.getElementById("userToken").value = token;
 
     try {
 
@@ -1173,9 +1158,8 @@ function saveSession(token, user) {
 function clearSession() {
 
     currentUser = null;
+    sessionToken = "";
     adminToken = "";
-
-    document.getElementById("userToken").value = "";
 
     try {
 
@@ -1814,10 +1798,6 @@ document.getElementById("expenseDate").value =
 document.getElementById("analyticsMonth").value =
     new Date().toISOString().slice(0, 7);
 
-
-// Refresh dashboard when user token is entered
-document.getElementById("userToken")
-.addEventListener("change", loadDashboard);
 
 // Restore a previously saved login session
 try {

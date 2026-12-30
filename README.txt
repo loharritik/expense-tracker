@@ -7,7 +7,8 @@ QUICK START (Windows)
    - App UI:   http://127.0.0.1:8000/app/
    - API docs: http://127.0.0.1:8000/docs
 3. Open Register, create an account, then log in with the same
-   email and password. Your access token is filled in automatically.
+   email and password. The login session is handled automatically;
+   no access token has to be pasted anywhere in the app.
 4. Keep the run.bat window open while using the app.
    Stop the server with Ctrl+C in that window.
 
