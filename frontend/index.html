@@ -1,0 +1,1874 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExpenseTrack | Personal Finance</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f6fa;
+    color: #24243a;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: #17172e;
+    color: white;
+    padding: 25px 15px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    margin: 10px 10px 40px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.nav-item {
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: #c8c8dc;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #38365e;
+    color: white;
+}
+
+.main {
+    flex: 1;
+    padding: 28px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.topbar h1 {
+    font-size: 25px;
+}
+
+.profile {
+    background: white;
+    padding: 10px 14px 10px 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px #00000008;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile button {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.card p {
+    color: #77778d;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 25px;
+}
+
+.purple { border-left: 4px solid #8065e8; }
+.green { border-left: 4px solid #20b486; }
+.orange { border-left: 4px solid #f59e0b; }
+.blue { border-left: 4px solid #3988e8; }
+
+.box {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    margin-top: 20px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+}
+
+input:focus, select:focus {
+    border-color: #8065e8;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+button {
+    background: #7257d9;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #5c43bd;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button.secondary {
+    background: #e9e6f8;
+    color: #6049ba;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 650px;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+th {
+    color: #77778d;
+    background: #fafaff;
+}
+
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.filter-row .form-group {
+    width: 220px;
+    margin: 0;
+}
+
+.chart-container {
+    max-width: 600px;
+    height: 300px;
+    margin: auto;
+}
+
+.message {
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 8px;
+    display: none;
+    font-size: 13px;
+}
+
+.success {
+    display: block;
+    background: #e6f8f1;
+    color: #087b57;
+}
+
+.error {
+    display: block;
+    background: #fff0f0;
+    color: #b42318;
+}
+
+.muted {
+    color: #77778d;
+    font-size: 13px;
+}
+
+.auth-box {
+    max-width: 760px;
+}
+
+.auth-box a {
+    color: #7257d9;
+    font-weight: bold;
+}
+
+@media(max-width: 1000px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .app {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .logo {
+        margin: 8px;
+    }
+
+    .main {
+        padding: 16px;
+    }
+
+    .cards,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+    <div class="logo">Expense<span>Track</span></div>
+
+    <div class="nav-item active"
+         data-page="login"
+         onclick="showPage('login', this)">
+        🔐 Login
+    </div>
+
+    <div class="nav-item"
+         data-page="register"
+         onclick="showPage('register', this)">
+        📝 Register
+    </div>
+
+    <div class="nav-item"
+         data-page="dashboard"
+         onclick="showPage('dashboard', this)">
+        🏠 Dashboard
+    </div>
+
+    <div class="nav-item"
+         data-page="addExpense"
+         onclick="showPage('addExpense', this)">
+        ➕ Add Expense
+    </div>
+
+    <div class="nav-item"
+         data-page="history"
+         onclick="showPage('history', this)">
+        📋 Expense History
+    </div>
+
+    <div class="nav-item"
+         data-page="analytics"
+         onclick="showPage('analytics', this)">
+        📊 Analytics
+    </div>
+
+    <div class="nav-item"
+         data-page="admin"
+         id="adminNav"
+         hidden
+         onclick="showPage('admin', this)">
+        👥 Admin Dashboard
+    </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <h1 id="pageTitle">Login</h1>
+    <div class="profile" id="profileBox">👤 Personal Finance</div>
+</header>
+
+<!-- LOGIN -->
+
+<section id="login" class="page active">
+
+    <div class="box auth-box">
+
+        <h3>Login</h3>
+
+        <p class="muted" style="margin:10px 0 20px">
+            Sign in with your email and password to access your expenses.
+        </p>
+
+        <form id="loginForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input
+                        id="loginEmail"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="you@example.com"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input
+                        id="loginPassword"
+                        type="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" id="loginButton">Login</button>
+
+            <div id="loginMessage" class="message"></div>
+
+            <p class="muted" style="margin-top:15px">
+                Don't have an account?
+                <a href="#" onclick="showPage('register'); return false;">Register here</a>
+            </p>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- REGISTER -->
+
+<section id="register" class="page">
+
+    <div class="box auth-box">
+
+        <h3>Create Account</h3>
+
+        <p class="muted" style="margin:10px 0 20px">
+            Fill in your details to create a new ExpenseTrack account.
+        </p>
+
+        <form id="registerForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input
+                        id="registerName"
+                        type="text"
+                        required
+                        maxlength="100"
+                        autocomplete="name"
+                        placeholder="e.g. Aditi Sharma"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input
+                        id="registerEmail"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="you@example.com"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="registerContact">Contact (optional)</label>
+                    <input
+                        id="registerContact"
+                        type="tel"
+                        autocomplete="tel"
+                        placeholder="e.g. 9876543210"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input
+                        id="registerPassword"
+                        type="password"
+                        required
+                        minlength="8"
+                        maxlength="64"
+                        autocomplete="new-password"
+                        placeholder="At least 8 characters"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirm Password</label>
+                    <input
+                        id="registerConfirmPassword"
+                        type="password"
+                        required
+                        minlength="8"
+                        maxlength="64"
+                        autocomplete="new-password"
+                        placeholder="Re-enter your password"
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" id="registerButton">Create Account</button>
+
+            <div id="registerMessage" class="message"></div>
+
+            <p class="muted" style="margin-top:15px">
+                Already have an account?
+                <a href="#" onclick="showPage('login'); return false;">Login here</a>
+            </p>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="page">
+
+    <div class="cards">
+
+        <div class="card purple">
+            <p>Total Expenses (INR)</p>
+            <h2 id="totalExpenses">₹0</h2>
+        </div>
+
+        <div class="card green">
+            <p>Total Transactions</p>
+            <h2 id="totalTransactions">0</h2>
+        </div>
+
+        <div class="card orange">
+            <p>Food Expenses (INR)</p>
+            <h2 id="foodExpenses">₹0</h2>
+        </div>
+
+        <div class="card blue">
+            <p>Travel Expenses (INR)</p>
+            <h2 id="travelExpenses">₹0</h2>
+        </div>
+
+    </div>
+
+    <div id="dashboardMessage" class="message"></div>
+
+    <div class="box">
+        <h3>Welcome to ExpenseTrack</h3>
+        <p class="muted" style="margin-top:12px">
+            Manage your daily expenses, monitor spending,
+            and understand your financial habits.
+        </p>
+    </div>
+
+    <div class="box">
+        <h3>Recent Transactions</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Expense</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTransactions"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- ADD EXPENSE -->
+
+<section id="addExpense" class="page">
+
+    <div class="box">
+
+        <h3>Add New Expense</h3>
+
+        <div class="form-group" style="margin-top:15px">
+            <label for="userToken">User JWT Access Token</label>
+            <input
+                id="userToken"
+                type="password"
+                placeholder="Paste your normal user's JWT token"
+            >
+            <p class="muted" style="margin-top:6px">
+                Use your normal user token for personal expenses.
+            </p>
+        </div>
+
+        <form id="expenseForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Expense Name</label>
+                    <input
+                        id="expenseName"
+                        required
+                        placeholder="e.g. Grocery shopping"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input
+                        id="expenseAmount"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        placeholder="Enter amount"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="expenseCategory" required>
+                        <option value="">Select category</option>
+                        <option value="Food">Food</option>
+                        <option value="Education">Education</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Shopping">Shopping</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Currency</label>
+                    <select id="expenseCurrency">
+                        <option value="INR">INR (₹)</option>
+                        <option value="USD">USD ($)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Date</label>
+                    <input
+                        id="expenseDate"
+                        type="date"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit">Save Expense</button>
+
+            <div id="expenseMessage" class="message"></div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- EXPENSE HISTORY -->
+
+<section id="history" class="page">
+
+    <div class="box">
+
+        <h3>Expense History</h3>
+
+        <div class="filter-row">
+
+            <div class="form-group">
+                <label>Filter by category</label>
+
+                <select
+                    id="historyFilter"
+                    onchange="renderExpenses()"
+                >
+                    <option value="">All Categories</option>
+                    <option>Food</option>
+                    <option>Education</option>
+                    <option>Travel</option>
+                    <option>Entertainment</option>
+                    <option>Shopping</option>
+                </select>
+            </div>
+
+            <button onclick="loadExpenses()">
+                Refresh Expenses
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Expense ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="expenseTable"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ANALYTICS -->
+
+<section id="analytics" class="page">
+
+    <div class="box">
+
+        <h3>Expense Analytics</h3>
+
+        <div class="filter-row">
+
+            <div class="form-group">
+                <label>Month</label>
+                <input type="month" id="analyticsMonth">
+            </div>
+
+            <div class="form-group">
+                <label>Currency</label>
+                <select id="analyticsCurrency">
+                    <option>INR</option>
+                    <option>USD</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Sort</label>
+                <select id="analyticsView">
+                    <option value="Highest to lowest">Highest to lowest</option>
+                    <option value="Lowest to highest">Lowest to highest</option>
+                    <option value="Most spend in month">Most spend in month</option>
+                    <option value="Least spend in month">Least spend in month</option>
+                </select>
+            </div>
+
+            <button onclick="loadAnalytics()">
+                Load Analytics
+            </button>
+
+        </div>
+
+        <div id="analyticsMessage" class="message"></div>
+
+        <h3 id="analyticsTotal" style="margin:20px 0"></h3>
+
+        <div class="chart-container">
+            <canvas id="expenseChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ADMIN DASHBOARD -->
+
+<section id="admin" class="page">
+
+    <div class="cards">
+
+        <div class="card purple">
+            <p>Total Registered Users</p>
+            <h2 id="adminUsers">0</h2>
+        </div>
+
+        <div class="card green">
+            <p>Total Expenses</p>
+            <h2 id="adminExpenses">0</h2>
+        </div>
+
+    </div>
+
+    <div class="box">
+
+        <h3>Admin User Management</h3>
+
+        <p class="muted" style="margin:10px 0 20px">
+            All registered users and their expenses. Select a category to filter the list.
+        </p>
+
+        <div class="filter-row">
+
+            <div class="form-group">
+                <label>Select Expense Category</label>
+
+                <select id="adminCategory" onchange="loadAdminDashboard()">
+                    <option value="">All Categories</option>
+                    <option value="Food">Food</option>
+                    <option value="Education">Education</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Shopping">Shopping</option>
+                </select>
+            </div>
+
+            <button onclick="loadAdminDashboard()">
+                Apply Filter
+            </button>
+
+        </div>
+
+        <div id="adminMessage" class="message"></div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Expense Count</th>
+                        <th>Category</th>
+                        <th>Expenses</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminTable"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="box">
+
+        <h3>Selected Users' Expense Details</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Expense ID</th>
+                        <th>Expense Name</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminExpenseTable"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+
+// ==================================
+// API CONFIGURATION
+// ==================================
+
+const DEFAULT_API_URL = "http://127.0.0.1:8000";
+
+// Session state of the logged-in account
+let currentUser = null;
+let adminToken = "";
+
+function getApiUrl() {
+    // When the page is served by FastAPI itself, use the same origin so
+    // http://localhost:8000/app/ does not call http://127.0.0.1:8000.
+    if (
+        /^https?:$/.test(window.location.protocol) &&
+        window.location.port === "8000"
+    ) {
+        return window.location.origin;
+    }
+
+    return DEFAULT_API_URL;
+}
+
+
+// User token for personal expenses
+function getUserHeaders(json = false) {
+
+    const token =
+        document.getElementById("userToken").value.trim();
+
+    if (!token) {
+        throw new Error(
+            "Please enter your normal user's JWT access token."
+        );
+    }
+
+    const headers = {
+        "Authorization": "Bearer " + token
+    };
+
+    if (json) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    return headers;
+}
+
+
+// Admin token for admin dashboard (set automatically on admin login)
+function getAdminHeaders() {
+
+    if (!adminToken) {
+        throw new Error(
+            "Admin access required. Please log in with an admin account."
+        );
+    }
+
+    return {
+        "Authorization": "Bearer " + adminToken
+    };
+}
+
+
+// Common API request function
+async function apiRequest(path, options = {}) {
+
+    let response;
+
+    try {
+
+        response = await fetch(
+            getApiUrl() + path,
+            options
+        );
+
+    } catch (error) {
+
+        const apiUrl = getApiUrl();
+
+        const servedByBackend =
+            /^https?:$/.test(window.location.protocol) &&
+            window.location.port === "8000";
+
+        const hint = servedByBackend
+            ? "Double-click run.bat again, keep its window open, then refresh this page (F5)."
+            : "Double-click run.bat, keep its window open, then open http://127.0.0.1:8000/app/ in this browser.";
+
+        throw new Error(
+            "Cannot reach the backend at " + apiUrl + ". " + hint
+        );
+
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        let detail = data.detail || data.message || "API request failed";
+
+        // FastAPI validation errors come back as a list of objects
+        if (Array.isArray(detail)) {
+            detail = detail
+                .map(item => item.msg || String(item))
+                .join("; ");
+        }
+
+        throw new Error(detail);
+    }
+
+    return data;
+}
+
+
+// ==================================
+// NAVIGATION
+// ==================================
+
+function showPage(pageId, element) {
+
+    // The admin dashboard is only available to logged-in admins.
+    if (pageId === "admin" && !(currentUser && currentUser.role === "admin")) {
+        pageId = currentUser ? "dashboard" : "login";
+        element = null;
+    }
+
+    const target = document.getElementById(pageId);
+
+    if (!target) {
+        return;
+    }
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    target.classList.add("active");
+
+    const navItem = element ||
+        document.querySelector(`.nav-item[data-page="${pageId}"]`);
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    if (navItem) {
+        navItem.classList.add("active");
+    }
+
+    const titles = {
+        login: "Login",
+        register: "Create Account",
+        dashboard: "Dashboard Overview",
+        addExpense: "Add New Expense",
+        history: "Expense History",
+        analytics: "Expense Analytics",
+        admin: "Admin Dashboard"
+    };
+
+    document.getElementById("pageTitle").textContent =
+        titles[pageId] || "ExpenseTrack";
+
+    if (pageId === "dashboard") loadDashboard();
+    if (pageId === "history") loadExpenses();
+    if (pageId === "analytics") loadAnalytics();
+    if (pageId === "admin") loadAdminDashboard();
+}
+
+
+// ==================================
+// REGISTER USER
+// ==================================
+
+document.getElementById("registerForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("registerMessage");
+    const button = document.getElementById("registerButton");
+
+    message.className = "message";
+    message.textContent = "";
+
+    const name =
+        document.getElementById("registerName").value.trim();
+
+    const email =
+        document.getElementById("registerEmail").value.trim();
+
+    const contact =
+        document.getElementById("registerContact").value.trim();
+
+    const password =
+        document.getElementById("registerPassword").value;
+
+    const confirmPassword =
+        document.getElementById("registerConfirmPassword").value;
+
+    try {
+
+        if (!name || !email) {
+            throw new Error("Name and email are required.");
+        }
+
+        if (password.length < 8) {
+            throw new Error(
+                "Password must be at least 8 characters long."
+            );
+        }
+
+        if (password !== confirmPassword) {
+            throw new Error("Passwords do not match.");
+        }
+
+        button.disabled = true;
+        button.textContent = "Creating account...";
+
+        const data = await apiRequest("/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                password: password,
+                contact: contact || null
+            })
+        });
+
+        document.getElementById("registerForm").reset();
+
+        document.getElementById("loginEmail").value = email;
+        document.getElementById("loginPassword").value = "";
+
+        const loginMessage =
+            document.getElementById("loginMessage");
+
+        loginMessage.textContent = data.message ||
+            "Registration successful. Please login.";
+
+        loginMessage.className = "message success";
+
+        showPage("login");
+        document.getElementById("loginPassword").focus();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.className = "message error";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Create Account";
+
+    }
+
+});
+
+
+// ==================================
+// LOGIN USER
+// ==================================
+
+function renderProfile(user) {
+
+    const box = document.getElementById("profileBox");
+    const adminNav = document.getElementById("adminNav");
+
+    // Show the Admin Dashboard link only for admins
+    adminNav.hidden = !(user && user.role === "admin");
+
+    box.innerHTML = "";
+
+    if (!user || !user.name) {
+        box.textContent = "👤 Personal Finance";
+        return;
+    }
+
+    const label = document.createElement("span");
+
+    label.textContent = "👤 " + user.name +
+        (user.role === "admin" ? " (admin)" : "");
+
+    const logoutButton = document.createElement("button");
+
+    logoutButton.type = "button";
+    logoutButton.className = "secondary";
+    logoutButton.textContent = "Logout";
+    logoutButton.addEventListener("click", logout);
+
+    box.appendChild(label);
+    box.appendChild(logoutButton);
+
+}
+
+function saveSession(token, user) {
+
+    currentUser = user || null;
+    adminToken =
+        user && user.role === "admin" ? token : "";
+
+    document.getElementById("userToken").value = token;
+
+    try {
+
+        localStorage.setItem("expenseToken", token);
+        localStorage.setItem("expenseUser", JSON.stringify(user || {}));
+
+    } catch (error) {
+        // localStorage can be unavailable in private mode; ignore
+    }
+
+    renderProfile(user);
+
+}
+
+function clearSession() {
+
+    currentUser = null;
+    adminToken = "";
+
+    document.getElementById("userToken").value = "";
+
+    try {
+
+        localStorage.removeItem("expenseToken");
+        localStorage.removeItem("expenseUser");
+
+    } catch (error) {
+        // ignore
+    }
+
+    renderProfile(null);
+
+}
+
+function logout() {
+
+    clearSession();
+    document.getElementById("loginForm").reset();
+
+    const message = document.getElementById("loginMessage");
+    message.className = "message";
+    message.textContent = "";
+
+    showPage("login");
+    document.getElementById("loginEmail").focus();
+
+}
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginButton");
+
+    message.className = "message";
+    message.textContent = "";
+
+    const email =
+        document.getElementById("loginEmail").value.trim();
+
+    const password =
+        document.getElementById("loginPassword").value;
+
+    try {
+
+        if (!email || !password) {
+            throw new Error("Email and password are required.");
+        }
+
+        button.disabled = true;
+        button.textContent = "Logging in...";
+
+        const data = await apiRequest("/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        if (!data.access_token) {
+            throw new Error("Login failed: no access token received.");
+        }
+
+        saveSession(data.access_token, data.user);
+
+        document.getElementById("loginPassword").value = "";
+
+        // Admins land straight on their dashboard; users on the overview.
+        showPage(
+            data.user && data.user.role === "admin"
+                ? "admin"
+                : "dashboard"
+        );
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.className = "message error";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Login";
+
+    }
+
+});
+
+
+// ==================================
+// ADD EXPENSE
+// ==================================
+
+document.getElementById("expenseForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message =
+        document.getElementById("expenseMessage");
+
+    message.className = "message";
+    message.textContent = "";
+
+    const payload = {
+        name: document.getElementById("expenseName").value.trim(),
+        amount: Number(document.getElementById("expenseAmount").value),
+        currency: document.getElementById("expenseCurrency").value,
+        category: document.getElementById("expenseCategory").value,
+        date: document.getElementById("expenseDate").value
+    };
+
+    try {
+
+        if (
+            !payload.name ||
+            !payload.category ||
+            !payload.date ||
+            !Number.isFinite(payload.amount) ||
+            payload.amount <= 0
+        ) {
+            throw new Error("Please enter valid expense details.");
+        }
+
+        const data = await apiRequest("/expenses", {
+            method: "POST",
+            headers: getUserHeaders(true),
+            body: JSON.stringify(payload)
+        });
+
+        message.textContent =
+            data.message || "Expense added successfully.";
+
+        message.className = "message success";
+
+        document.getElementById("expenseForm").reset();
+
+        document.getElementById("expenseDate").value =
+            new Date().toISOString().slice(0, 10);
+
+        document.getElementById("expenseCurrency").value = "INR";
+
+        await loadDashboard();
+        await loadExpenses();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.className = "message error";
+
+    }
+
+});
+
+
+// ==================================
+// GET USER EXPENSES
+// ==================================
+
+let userExpenses = [];
+
+async function loadExpenses() {
+
+    const table = document.getElementById("expenseTable");
+
+    try {
+
+        const data = await apiRequest("/expenses", {
+            method: "GET",
+            headers: getUserHeaders()
+        });
+
+        userExpenses = Array.isArray(data.expenses)
+            ? data.expenses
+            : [];
+
+        renderExpenses();
+
+    } catch (error) {
+
+        table.innerHTML = "";
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        table.appendChild(row);
+
+    }
+
+}
+
+
+// ==================================
+// DISPLAY EXPENSE HISTORY
+// ==================================
+
+function renderExpenses() {
+
+    const filter =
+        document.getElementById("historyFilter").value;
+
+    const table =
+        document.getElementById("expenseTable");
+
+    table.innerHTML = "";
+
+    const filtered = userExpenses.filter(expense =>
+        !filter || expense.category === filter
+    );
+
+    if (filtered.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.textContent = "No expenses found.";
+
+        row.appendChild(cell);
+        table.appendChild(row);
+
+        return;
+    }
+
+    filtered.forEach(expense => {
+
+        const row = document.createElement("tr");
+
+        [
+            expense.id,
+            expense.name,
+            expense.category,
+            expense.currency + " " +
+                Number(expense.amount).toFixed(2),
+            expense.date
+        ].forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+
+        });
+
+        const actionCell = document.createElement("td");
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "secondary";
+
+        deleteButton.addEventListener("click", () => {
+            deleteExpense(expense.id);
+        });
+
+        actionCell.appendChild(deleteButton);
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+// ==================================
+// DELETE EXPENSE
+// ==================================
+
+async function deleteExpense(expenseId) {
+
+    if (!confirm("Are you sure you want to delete this expense?")) {
+        return;
+    }
+
+    try {
+
+        const data = await apiRequest(
+            "/expenses/" + encodeURIComponent(expenseId),
+            {
+                method: "DELETE",
+                headers: getUserHeaders()
+            }
+        );
+
+        alert(data.message || "Expense deleted successfully.");
+
+        await loadExpenses();
+        await loadDashboard();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// ==================================
+// DASHBOARD
+// ==================================
+
+async function loadDashboard() {
+
+    const message =
+        document.getElementById("dashboardMessage");
+
+    try {
+
+        const data = await apiRequest("/expenses", {
+            method: "GET",
+            headers: getUserHeaders()
+        });
+
+        userExpenses = Array.isArray(data.expenses)
+            ? data.expenses
+            : [];
+
+        const inrExpenses = userExpenses.filter(
+            item => item.currency === "INR"
+        );
+
+        const total = inrExpenses.reduce(
+            (sum, item) => sum + Number(item.amount), 0
+        );
+
+        const food = inrExpenses
+            .filter(item => item.category === "Food")
+            .reduce((sum, item) => sum + Number(item.amount), 0);
+
+        const travel = inrExpenses
+            .filter(item => item.category === "Travel")
+            .reduce((sum, item) => sum + Number(item.amount), 0);
+
+        document.getElementById("totalExpenses").textContent =
+            "₹" + total.toFixed(2);
+
+        document.getElementById("totalTransactions").textContent =
+            userExpenses.length;
+
+        document.getElementById("foodExpenses").textContent =
+            "₹" + food.toFixed(2);
+
+        document.getElementById("travelExpenses").textContent =
+            "₹" + travel.toFixed(2);
+
+        const recent =
+            document.getElementById("recentTransactions");
+
+        recent.innerHTML = "";
+
+        userExpenses.slice(0, 5).forEach(expense => {
+
+            const row = document.createElement("tr");
+
+            [
+                expense.name,
+                expense.category,
+                expense.currency + " " +
+                    Number(expense.amount).toFixed(2),
+                expense.date
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+
+            });
+
+            recent.appendChild(row);
+
+        });
+
+        if (userExpenses.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 4;
+            cell.textContent = "No transactions yet.";
+
+            row.appendChild(cell);
+            recent.appendChild(row);
+
+        }
+
+        message.className = "message";
+        message.textContent = "";
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.className = "message error";
+
+    }
+
+}
+
+
+// ==================================
+// ANALYTICS
+// ==================================
+
+let expenseChart = null;
+
+async function loadAnalytics() {
+
+    const message =
+        document.getElementById("analyticsMessage");
+
+    try {
+
+        message.className = "message";
+        message.textContent = "";
+
+        const month =
+            document.getElementById("analyticsMonth").value;
+
+        const currency =
+            document.getElementById("analyticsCurrency").value;
+
+        const view =
+            document.getElementById("analyticsView").value;
+
+        const params = new URLSearchParams({
+            currency: currency,
+            view: view
+        });
+
+        if (month) {
+            params.set("month", month);
+        }
+
+        const data = await apiRequest(
+            "/expenses/analytics?" + params.toString(),
+            {
+                method: "GET",
+                headers: getUserHeaders()
+            }
+        );
+
+        document.getElementById("analyticsTotal").textContent =
+            "Total: " + currency + " " +
+            Number(data.total).toFixed(2);
+
+        const categories = Array.isArray(data.categories)
+            ? data.categories
+            : [];
+
+        const labels = categories.map(
+            item => item.category
+        );
+
+        const amounts = categories.map(
+            item => Number(item.amount)
+        );
+
+        if (expenseChart) {
+            expenseChart.destroy();
+        }
+
+        expenseChart = new Chart(
+            document.getElementById("expenseChart"),
+            {
+                type: "doughnut",
+
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Expenses",
+                        data: amounts
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            }
+        );
+
+        message.textContent =
+            "Analytics loaded successfully.";
+
+        message.className = "message success";
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.className = "message error";
+
+    }
+
+}
+
+
+// ==================================
+// ADMIN DASHBOARD
+// ==================================
+
+async function loadAdminDashboard() {
+
+    const message =
+        document.getElementById("adminMessage");
+
+    try {
+
+        message.className = "message";
+        message.textContent = "";
+
+        const category =
+            document.getElementById("adminCategory").value;
+
+        const params = new URLSearchParams();
+
+        if (category) {
+            params.set("category", category);
+        }
+
+        const query = params.toString();
+
+        const data = await apiRequest(
+            "/admin/dashboard" +
+            (query ? "?" + query : ""),
+            {
+                method: "GET",
+                headers: getAdminHeaders()
+            }
+        );
+
+        document.getElementById("adminUsers").textContent =
+            data.total_users;
+
+        document.getElementById("adminExpenses").textContent =
+            data.total_expenses;
+
+        const userTable =
+            document.getElementById("adminTable");
+
+        const expenseTable =
+            document.getElementById("adminExpenseTable");
+
+        userTable.innerHTML = "";
+        expenseTable.innerHTML = "";
+
+        data.users.forEach(user => {
+
+            const categories =
+                Object.keys(user.category_breakdown || {}).join(", ");
+
+            const currencies =
+                Object.entries(user.total_by_currency || {})
+                .map(([currency, amount]) =>
+                    currency + " " + Number(amount).toFixed(2)
+                ).join(", ");
+
+            const row = document.createElement("tr");
+
+            [
+                user.id,
+                user.name,
+                user.email,
+                user.role,
+                user.total_expense_count,
+                categories || "-",
+                currencies || "-"
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+
+            });
+
+            userTable.appendChild(row);
+
+            (user.expenses || []).forEach(expense => {
+
+                const expenseRow = document.createElement("tr");
+
+                [
+                    user.name,
+                    expense.expense_id,
+                    expense.name,
+                    expense.category,
+                    expense.currency + " " +
+                        Number(expense.amount).toFixed(2),
+                    expense.date
+                ].forEach(value => {
+
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    expenseRow.appendChild(cell);
+
+                });
+
+                expenseTable.appendChild(expenseRow);
+
+            });
+
+        });
+
+        message.textContent =
+            "Admin dashboard loaded successfully.";
+
+        message.className = "message success";
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.className = "message error";
+
+    }
+
+}
+
+
+// ==================================
+// DEFAULT VALUES
+// ==================================
+
+document.getElementById("expenseDate").value =
+    new Date().toISOString().slice(0, 10);
+
+document.getElementById("analyticsMonth").value =
+    new Date().toISOString().slice(0, 7);
+
+
+// Refresh dashboard when user token is entered
+document.getElementById("userToken")
+.addEventListener("change", loadDashboard);
+
+// Restore a previously saved login session
+try {
+
+    const savedToken = localStorage.getItem("expenseToken");
+    const savedUser = JSON.parse(
+        localStorage.getItem("expenseUser") || "null"
+    );
+
+    if (savedToken) {
+        saveSession(savedToken, savedUser);
+        showPage(
+            savedUser && savedUser.role === "admin"
+                ? "admin"
+                : "dashboard"
+        );
+
+        // Refresh the user's details from the server so localStorage never
+        // keeps a stale role (for example after make_admin.py promotes the
+        // account while an old session is still saved in the browser).
+        fetch(getApiUrl() + "/users/me", {
+            headers: { "Authorization": "Bearer " + savedToken }
+        })
+            .then(response => {
+                if (response.status === 401 || response.status === 403) {
+                    throw new Error("session expired");
+                }
+                return response.json();
+            })
+            .then(data => {
+                const freshUser = (data && data.user) || savedUser;
+                saveSession(savedToken, freshUser);
+                showPage(
+                    freshUser && freshUser.role === "admin"
+                        ? "admin"
+                        : "dashboard"
+                );
+            })
+            .catch(error => {
+                if (error && error.message === "session expired") {
+                    clearSession();
+                    showPage("login");
+                }
+            });
+    }
+
+} catch (error) {
+    clearSession();
+}
+
+</script>
+
+</body>
+</html>
