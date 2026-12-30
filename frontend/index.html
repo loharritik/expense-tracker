@@ -852,13 +852,18 @@ let currentUser = null;
 let sessionToken = "";
 let adminToken = "";
 
+// True when this page was loaded from the FastAPI app itself (/app/...),
+// locally on port 8000 or from any deployed host.
+function isBackendServed() {
+    return /^https?:$/.test(window.location.protocol) &&
+        window.location.pathname.startsWith("/app");
+}
+
 function getApiUrl() {
-    // When the page is served by FastAPI itself, use the same origin so
-    // http://localhost:8000/app/ does not call http://127.0.0.1:8000.
-    if (
-        /^https?:$/.test(window.location.protocol) &&
-        window.location.port === "8000"
-    ) {
+    // When the page is served by FastAPI itself, use the same origin so the
+    // UI always calls the backend it came from (localhost, LAN IP or a
+    // deployed domain) instead of http://127.0.0.1:8000.
+    if (isBackendServed()) {
         return window.location.origin;
     }
 
@@ -918,13 +923,17 @@ async function apiRequest(path, options = {}) {
 
         const apiUrl = getApiUrl();
 
-        const servedByBackend =
-            /^https?:$/.test(window.location.protocol) &&
-            window.location.port === "8000";
+        const servedByBackend = isBackendServed();
 
-        const hint = servedByBackend
+        const localBackend =
+            servedByBackend &&
+            ["127.0.0.1", "localhost"].includes(window.location.hostname);
+
+        const hint = localBackend
             ? "Double-click run.bat again, keep its window open, then refresh this page (F5)."
-            : "Double-click run.bat, keep its window open, then open http://127.0.0.1:8000/app/ in this browser.";
+            : servedByBackend
+                ? "The server may be waking up or restarting. Wait a moment, then refresh this page (F5)."
+                : "Double-click run.bat, keep its window open, then open http://127.0.0.1:8000/app/ in this browser.";
 
         throw new Error(
             "Cannot reach the backend at " + apiUrl + ". " + hint
