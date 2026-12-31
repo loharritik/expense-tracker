@@ -68,47 +68,6 @@ def add_expense(
 
 
 # -----------------------------------------
-# Get All Expenses of Logged-in User
-# -----------------------------------------
-
-@router.get("/expenses")
-def get_expenses(
-    user_id: int = Depends(current_user)
-):
-    db = get_db()
-
-    try:
-        cur = db.execute(
-            """
-            SELECT
-                id,
-                name,
-                amount,
-                currency,
-                category,
-                date
-            FROM expenses
-            WHERE user_id = ?
-            ORDER BY date DESC, id DESC
-            """,
-            (user_id,)
-        )
-
-        rows = cur.fetchall()
-
-        expense_list = [dict(row) for row in rows]
-
-        return {
-            "message": "Expenses retrieved successfully",
-            "total_expenses": len(expense_list),
-            "expenses": expense_list
-        }
-
-    finally:
-        db.close()
-
-
-# -----------------------------------------
 # Delete Expense
 # -----------------------------------------
 
