@@ -32,7 +32,7 @@ if errorlevel 1 (
 echo Starting Expense Tracker at %APP_URL%
 echo Keep this window open while you use the app. Press Ctrl+C to stop.
 
-rem Open the browser only after the server actually answers /health
+rem Open the browser only after the server actually answers /app/
 start "" /b "%PY%" open_app.py
 
 "%PY%" -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload

@@ -9,7 +9,6 @@ import urllib.error
 import urllib.request
 import webbrowser
 
-HEALTH_URL = "http://127.0.0.1:8000/health"
 APP_URL = "http://127.0.0.1:8000/app/"
 
 # Ignore system proxy settings so localhost is always reached directly.
@@ -18,7 +17,8 @@ opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def server_is_up() -> bool:
     try:
-        with opener.open(HEALTH_URL, timeout=1) as response:
+        request = urllib.request.Request(APP_URL, method="HEAD")
+        with opener.open(request, timeout=1) as response:
             return response.status == 200
     except (urllib.error.URLError, OSError):
         return False
