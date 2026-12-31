@@ -47,17 +47,3 @@ FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
 app.mount("/app", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
 
-# Root endpoint
-@app.get("/")
-def home():
-    return {
-        "message": "Personal Expense Tracker API is running successfully!"
-    }
-
-
-# Health check endpoint
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy"
-    }
