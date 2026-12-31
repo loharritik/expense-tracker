@@ -266,9 +266,159 @@ th {
     font-weight: bold;
 }
 
+/* View Expenses UI */
+.ve-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.ve-header-row p {
+    margin-top: 4px;
+}
+
+.ve-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.ve-grid .form-group {
+    margin-bottom: 0;
+}
+
+.ve-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.ve-meta {
+    margin-left: auto;
+    color: #77778d;
+    font-size: 13px;
+}
+
+.ve-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.ve-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #f1eefc;
+    color: #5b43b8;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.ve-card-sub {
+    color: #77778d;
+    font-size: 12px;
+    margin-top: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-food { background: #fff3e0; color: #b45309; }
+.badge-travel { background: #e6f2ff; color: #1d4ed8; }
+.badge-shopping { background: #fce7f3; color: #be185d; }
+.badge-education { background: #e6f8f1; color: #047857; }
+.badge-entertainment { background: #f3e8ff; color: #6d28d9; }
+.badge-default { background: #eef0f4; color: #475569; }
+
+.amount-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+th.amount-header {
+    text-align: right;
+}
+
+.ve-id-cell {
+    color: #77778d;
+    font-variant-numeric: tabular-nums;
+}
+
+.ve-name-cell {
+    font-weight: bold;
+    color: #24243a;
+}
+
+.ve-delete-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.ve-footer-row td {
+    background: #fafaff;
+    border-bottom: none;
+    border-top: 2px solid #e5e7eb;
+    font-weight: bold;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+.ve-empty {
+    text-align: center;
+    padding: 36px 20px;
+    color: #77778d;
+}
+
+.ve-empty h4 {
+    color: #24243a;
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.ve-empty button {
+    margin-top: 14px;
+}
+
+@media(max-width: 1150px) {
+    .ve-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media(max-width: 1000px) {
     .cards {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .ve-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ve-meta {
+        margin-left: 0;
+        width: 100%;
     }
 }
 
@@ -328,6 +478,12 @@ th {
          data-page="addExpense"
          onclick="showPage('addExpense', this)">
         ➕ Add Expense
+    </div>
+
+    <div class="nav-item"
+         data-page="viewExpenses"
+         onclick="showPage('viewExpenses', this)">
+        🔎 View Expenses
     </div>
 
     <div class="nav-item"
@@ -633,6 +789,140 @@ th {
             <div id="expenseMessage" class="message"></div>
 
         </form>
+
+    </div>
+
+</section>
+
+<!-- VIEW EXPENSES -->
+
+<section id="viewExpenses" class="page">
+
+    <div class="cards">
+
+        <div class="card purple">
+            <p id="veTotalLabel">Total Spending (INR)</p>
+            <h2 id="veTotal">₹0.00</h2>
+        </div>
+
+        <div class="card green">
+            <p>Matching Expenses</p>
+            <h2 id="veCount">0</h2>
+        </div>
+
+        <div class="card orange">
+            <p>Average Expense</p>
+            <h2 id="veAverage">₹0.00</h2>
+        </div>
+
+        <div class="card blue">
+            <p>Highest Expense</p>
+            <h2 id="veHighest">₹0.00</h2>
+            <div id="veHighestName" class="ve-card-sub">No matching expenses</div>
+        </div>
+
+    </div>
+
+    <div class="box">
+
+        <div class="ve-header-row">
+            <div>
+                <h3>Filter &amp; Sort Expenses</h3>
+                <p class="muted">
+                    Uses the View Expense API (<code>GET /expenses</code>) to filter by category, date range, currency, and sort order.
+                </p>
+            </div>
+        </div>
+
+        <form id="viewExpensesForm">
+
+            <div class="ve-grid">
+
+                <div class="form-group">
+                    <label for="veCategory">Category</label>
+                    <select id="veCategory">
+                        <option value="">All Categories</option>
+                        <option value="Food">Food</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Education">Education</option>
+                        <option value="Entertainment">Entertainment</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="veCurrency">Currency</label>
+                    <select id="veCurrency">
+                        <option value="INR">INR (₹)</option>
+                        <option value="USD">USD ($)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="veFromDate">From Date</label>
+                    <input id="veFromDate" type="date">
+                </div>
+
+                <div class="form-group">
+                    <label for="veToDate">To Date</label>
+                    <input id="veToDate" type="date">
+                </div>
+
+                <div class="form-group">
+                    <label for="veSort">Sort By</label>
+                    <select id="veSort">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="price_low">Amount: Low to High</option>
+                        <option value="price_high">Amount: High to Low</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="ve-actions">
+                <button type="submit" id="veApplyButton">Apply Filters</button>
+                <button type="button" class="secondary" id="veResetButton">Reset Filters</button>
+                <span id="veResultMeta" class="ve-meta"></span>
+            </div>
+
+        </form>
+
+        <div id="veActiveChips" class="ve-chips"></div>
+
+        <div id="viewExpensesMessage" class="message"></div>
+
+    </div>
+
+    <div class="box">
+
+        <div class="ve-header-row">
+            <h3>Expenses</h3>
+            <span id="veQueryBadge" class="muted"></span>
+        </div>
+
+        <div class="table-wrapper" id="veTableWrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Expense Name</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th class="amount-header">Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="viewExpensesTable"></tbody>
+                <tfoot id="veTableFooter"></tfoot>
+            </table>
+        </div>
+
+        <div id="veEmptyState" class="ve-empty" hidden>
+            <h4>No expenses match these filters</h4>
+            <p class="muted">Try changing the category, currency, or date range — or add a new expense.</p>
+            <button type="button" class="secondary" onclick="resetViewExpensesFilters()">Clear Filters</button>
+        </div>
 
     </div>
 
@@ -1000,6 +1290,7 @@ function showPage(pageId, element) {
         register: "Create Account",
         dashboard: "Dashboard Overview",
         addExpense: "Add New Expense",
+        viewExpenses: "View Expenses",
         history: "Expense History",
         analytics: "Expense Analytics",
         admin: "Admin Dashboard"
@@ -1009,6 +1300,7 @@ function showPage(pageId, element) {
         titles[pageId] || "ExpenseTrack";
 
     if (pageId === "dashboard") loadDashboard();
+    if (pageId === "viewExpenses") loadViewExpenses();
     if (pageId === "history") loadExpenses();
     if (pageId === "analytics") loadAnalytics();
     if (pageId === "admin") loadAdminDashboard();
@@ -1319,6 +1611,9 @@ document.getElementById("expenseForm")
 
         await loadDashboard();
         await loadExpenses();
+        if (document.getElementById("viewExpenses").classList.contains("active")) {
+            await loadViewExpenses();
+        }
 
     } catch (error) {
 
@@ -1327,6 +1622,324 @@ document.getElementById("expenseForm")
 
     }
 
+});
+
+
+// ==================================
+// SHARED FORMATTERS & FETCH HELPERS
+// ==================================
+
+function getCurrencySymbol(currency) {
+    return currency === "USD" ? "$" : "₹";
+}
+
+function formatMoney(currency, amount) {
+    const numeric = Number(amount) || 0;
+    const locale = currency === "USD" ? "en-US" : "en-IN";
+    return getCurrencySymbol(currency) + numeric.toLocaleString(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function formatDisplayDate(isoDate) {
+    if (!isoDate) return "-";
+    const parts = String(isoDate).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) {
+        return isoDate;
+    }
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+    return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function getCategoryBadgeClass(category) {
+    const map = {
+        Food: "badge-food",
+        Travel: "badge-travel",
+        Shopping: "badge-shopping",
+        Education: "badge-education",
+        Entertainment: "badge-entertainment"
+    };
+    return "badge " + (map[category] || "badge-default");
+}
+
+// Fetch expenses across both supported currencies for overview views
+async function fetchAllUserExpenses() {
+    const headers = getUserHeaders();
+    const [inrData, usdData] = await Promise.all([
+        apiRequest("/expenses?currency=INR&sort=newest", {
+            method: "GET",
+            headers: headers
+        }),
+        apiRequest("/expenses?currency=USD&sort=newest", {
+            method: "GET",
+            headers: headers
+        })
+    ]);
+
+    const combined = [
+        ...(Array.isArray(inrData.expenses) ? inrData.expenses : []),
+        ...(Array.isArray(usdData.expenses) ? usdData.expenses : [])
+    ];
+
+    combined.sort((a, b) => {
+        if (b.date !== a.date) {
+            return String(b.date).localeCompare(String(a.date));
+        }
+        return Number(b.id) - Number(a.id);
+    });
+
+    return combined;
+}
+
+
+// ==================================
+// VIEW EXPENSES (reports.view_expenses API)
+// ==================================
+
+const VIEW_EXPENSE_SORT_LABELS = {
+    newest: "Newest First",
+    oldest: "Oldest First",
+    price_low: "Amount: Low to High",
+    price_high: "Amount: High to Low"
+};
+
+function renderViewExpenseChips(params) {
+    const container = document.getElementById("veActiveChips");
+    container.innerHTML = "";
+
+    const chips = [
+        "Currency: " + params.get("currency"),
+        "Sort: " + (VIEW_EXPENSE_SORT_LABELS[params.get("sort")] || params.get("sort"))
+    ];
+
+    if (params.get("category")) {
+        chips.push("Category: " + params.get("category"));
+    }
+    if (params.get("from_date")) {
+        chips.push("From: " + formatDisplayDate(params.get("from_date")));
+    }
+    if (params.get("to_date")) {
+        chips.push("To: " + formatDisplayDate(params.get("to_date")));
+    }
+
+    chips.forEach(text => {
+        const chip = document.createElement("span");
+        chip.className = "ve-chip";
+        chip.textContent = text;
+        container.appendChild(chip);
+    });
+}
+
+function resetViewExpensesFilters() {
+    document.getElementById("veCategory").value = "";
+    document.getElementById("veCurrency").value = "INR";
+    document.getElementById("veFromDate").value = "";
+    document.getElementById("veToDate").value = "";
+    document.getElementById("veSort").value = "newest";
+    loadViewExpenses();
+}
+
+async function loadViewExpenses() {
+    const message = document.getElementById("viewExpensesMessage");
+    const button = document.getElementById("veApplyButton");
+    const tbody = document.getElementById("viewExpensesTable");
+    const tfoot = document.getElementById("veTableFooter");
+    const emptyState = document.getElementById("veEmptyState");
+    const tableWrapper = document.getElementById("veTableWrapper");
+    const resultMeta = document.getElementById("veResultMeta");
+    const queryBadge = document.getElementById("veQueryBadge");
+
+    const category = document.getElementById("veCategory").value;
+    const currency = document.getElementById("veCurrency").value || "INR";
+    const fromDate = document.getElementById("veFromDate").value;
+    const toDate = document.getElementById("veToDate").value;
+    const sort = document.getElementById("veSort").value || "newest";
+
+    message.className = "message";
+    message.textContent = "";
+
+    document.getElementById("veTotalLabel").textContent =
+        "Total Spending (" + currency + ")";
+
+    if (fromDate && toDate && fromDate > toDate) {
+        message.textContent =
+            "From Date cannot be later than To Date.";
+        message.className = "message error";
+        return;
+    }
+
+    const params = new URLSearchParams({
+        currency: currency,
+        sort: sort
+    });
+
+    if (category) params.set("category", category);
+    if (fromDate) params.set("from_date", fromDate);
+    if (toDate) params.set("to_date", toDate);
+
+    renderViewExpenseChips(params);
+    queryBadge.textContent = "/expenses?" + params.toString();
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+    resultMeta.textContent = "Fetching expenses...";
+
+    try {
+        const data = await apiRequest("/expenses?" + params.toString(), {
+            method: "GET",
+            headers: getUserHeaders()
+        });
+
+        const apiCurrency = data.currency || currency;
+        const expenses = Array.isArray(data.expenses) ? data.expenses : [];
+        const total = Number(data.total) || 0;
+        const average = expenses.length ? total / expenses.length : 0;
+
+        let highest = null;
+        expenses.forEach(item => {
+            if (!highest || Number(item.amount) > Number(highest.amount)) {
+                highest = item;
+            }
+        });
+
+        document.getElementById("veTotalLabel").textContent =
+            "Total Spending (" + apiCurrency + ")";
+        document.getElementById("veTotal").textContent =
+            formatMoney(apiCurrency, total);
+        document.getElementById("veCount").textContent =
+            expenses.length;
+        document.getElementById("veAverage").textContent =
+            formatMoney(apiCurrency, average);
+        document.getElementById("veHighest").textContent =
+            highest ? formatMoney(apiCurrency, highest.amount) : formatMoney(apiCurrency, 0);
+        document.getElementById("veHighestName").textContent =
+            highest
+                ? highest.name + " (" + highest.category + ")"
+                : "No matching expenses";
+
+        resultMeta.textContent =
+            expenses.length + (expenses.length === 1 ? " expense found" : " expenses found");
+
+        tbody.innerHTML = "";
+        tfoot.innerHTML = "";
+
+        if (expenses.length === 0) {
+            tableWrapper.hidden = true;
+            emptyState.hidden = false;
+            return;
+        }
+
+        tableWrapper.hidden = false;
+        emptyState.hidden = true;
+
+        expenses.forEach(expense => {
+            const row = document.createElement("tr");
+
+            const idCell = document.createElement("td");
+            idCell.className = "ve-id-cell";
+            idCell.textContent = "#" + expense.id;
+            row.appendChild(idCell);
+
+            const nameCell = document.createElement("td");
+            nameCell.className = "ve-name-cell";
+            nameCell.textContent = expense.name;
+            row.appendChild(nameCell);
+
+            const catCell = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = getCategoryBadgeClass(expense.category);
+            badge.textContent = expense.category;
+            catCell.appendChild(badge);
+            row.appendChild(catCell);
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = formatDisplayDate(expense.date);
+            dateCell.title = expense.date;
+            row.appendChild(dateCell);
+
+            const amountCell = document.createElement("td");
+            amountCell.className = "amount-cell";
+            amountCell.textContent = formatMoney(
+                expense.currency || apiCurrency,
+                expense.amount
+            );
+            row.appendChild(amountCell);
+
+            const actionCell = document.createElement("td");
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "secondary ve-delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", () => deleteExpense(expense.id));
+            actionCell.appendChild(deleteBtn);
+            row.appendChild(actionCell);
+
+            tbody.appendChild(row);
+        });
+
+        const footerRow = document.createElement("tr");
+        footerRow.className = "ve-footer-row";
+
+        const labelCell = document.createElement("td");
+        labelCell.colSpan = 4;
+        labelCell.textContent =
+            "Total (" + expenses.length + " " +
+            (expenses.length === 1 ? "expense" : "expenses") +
+            " in " + apiCurrency + ")";
+        footerRow.appendChild(labelCell);
+
+        const totalCell = document.createElement("td");
+        totalCell.className = "amount-cell";
+        totalCell.textContent = formatMoney(apiCurrency, total);
+        footerRow.appendChild(totalCell);
+
+        const spacerCell = document.createElement("td");
+        footerRow.appendChild(spacerCell);
+
+        tfoot.appendChild(footerRow);
+
+    } catch (error) {
+        tbody.innerHTML = "";
+        tfoot.innerHTML = "";
+        tableWrapper.hidden = true;
+        emptyState.hidden = true;
+        resultMeta.textContent = "";
+
+        document.getElementById("veTotal").textContent = formatMoney(currency, 0);
+        document.getElementById("veCount").textContent = "0";
+        document.getElementById("veAverage").textContent = formatMoney(currency, 0);
+        document.getElementById("veHighest").textContent = formatMoney(currency, 0);
+        document.getElementById("veHighestName").textContent = "Unavailable";
+
+        message.textContent = error.message;
+        message.className = "message error";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Apply Filters";
+    }
+}
+
+document.getElementById("viewExpensesForm")
+.addEventListener("submit", function(event) {
+    event.preventDefault();
+    loadViewExpenses();
+});
+
+document.getElementById("veResetButton")
+.addEventListener("click", resetViewExpensesFilters);
+
+["veCategory", "veCurrency", "veFromDate", "veToDate", "veSort"]
+.forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+        if (sessionToken) {
+            loadViewExpenses();
+        }
+    });
 });
 
 
@@ -1342,14 +1955,7 @@ async function loadExpenses() {
 
     try {
 
-        const data = await apiRequest("/expenses", {
-            method: "GET",
-            headers: getUserHeaders()
-        });
-
-        userExpenses = Array.isArray(data.expenses)
-            ? data.expenses
-            : [];
+        userExpenses = await fetchAllUserExpenses();
 
         renderExpenses();
 
@@ -1468,6 +2074,9 @@ async function deleteExpense(expenseId) {
 
         await loadExpenses();
         await loadDashboard();
+        if (document.getElementById("viewExpenses").classList.contains("active")) {
+            await loadViewExpenses();
+        }
 
     } catch (error) {
 
@@ -1489,14 +2098,7 @@ async function loadDashboard() {
 
     try {
 
-        const data = await apiRequest("/expenses", {
-            method: "GET",
-            headers: getUserHeaders()
-        });
-
-        userExpenses = Array.isArray(data.expenses)
-            ? data.expenses
-            : [];
+        userExpenses = await fetchAllUserExpenses();
 
         const inrExpenses = userExpenses.filter(
             item => item.currency === "INR"

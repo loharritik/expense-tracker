@@ -37,8 +37,9 @@ app.add_middleware(
 )
 
 
-# Register all API routers
-for module in (users, expenses, manage, reports, insights):
+# Register all API routers (include reports before expenses so GET /expenses
+# resolves to reports.view_expenses with filtering, sorting, and currency support)
+for module in (users, reports, expenses, manage, insights):
     app.include_router(module.router)
 
 
